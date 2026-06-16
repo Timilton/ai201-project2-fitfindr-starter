@@ -29,7 +29,7 @@ CIVIC_TERMS = [
     "equal", "equality", "stand", "fight", "march", "protest", "overcome",
     "power", "oppress", "chains", "revolution", "democracy", "unite", "united",
     "brother", "sister", "peace", "strong", "rise", "rising", "people",
-    "struggle", "change", "believe", "victory", "war", "slave",
+    "struggle", "change", "believe", "victory", "war", "slave", "change"
 ]
 TERM_RE = re.compile(r"\b(" + "|".join(CIVIC_TERMS) + r")\b", re.I)
 

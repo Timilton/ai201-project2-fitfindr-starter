@@ -1,11 +1,13 @@
 """
 STAGE 3 — statistical analysis with numpy.
 
-Questions:
-  * Do songs with more "civic power" (rallying language) get discussed more by
-    supporting sources?  -> Pearson correlation (numpy).
-  * Which songs correlate most strongly with civic events?  -> a per-song score.
-  * Timeline of events, ordered by how strongly they correlate with their song.
+Question: do songs with more lyrical "civic power" get discussed more by the
+vetted supporting sources (Smithsonian, Library of Congress, scholars, press)?
+
+We count, per song, how many sources mention it, then:
+  * Pearson correlation (numpy) of civic_power vs. source-mentions;
+  * a per-song correlation score (power x discussion), ranked;
+  * a timeline of mentioned songs by year.
 
 Run:  python src/analyze.py
 """
@@ -29,64 +31,61 @@ def pearson(x, y) -> float:
 
 def main() -> None:
     OUT.mkdir(exist_ok=True)
-    srcs = pd.DataFrame(json.loads((DATA / "sources.json").read_text()))
-    if srcs.empty:
-        print("No sources collected; run src/sources.py first.")
-        return
+    songs = pd.read_csv(DATA / "songs.csv")
+    sources = json.loads((DATA / "sources.json").read_text())
 
-    # Per-song aggregates.
-    per_song = srcs.groupby(["song", "artist", "song_year", "civic_power"]).agg(
-        n_sources=("url", "count"),
-        n_mentions=("mentions_song", "sum"),
-        n_events=("event", "nunique"),
-    ).reset_index()
+    # Count, per song title, how many sources mention it + who.
+    mention_count, mention_pubs = {}, {}
+    for src in sources:
+        for title in src["songs_mentioned"]:
+            mention_count[title] = mention_count.get(title, 0) + 1
+            mention_pubs.setdefault(title, []).append(src["publisher"])
 
-    # Correlation score: a song's lyric power x how much sources actually
-    # discuss it. Normalize each to 0-1 so the product is comparable.
-    def norm(c):
-        v = per_song[c].to_numpy(float)
+    songs["n_mentions"] = songs["title"].map(mention_count).fillna(0).astype(int)
+    songs["mentioned_by"] = songs["title"].map(
+        lambda t: ", ".join(sorted(set(mention_pubs.get(t, [])))))
+
+    # Headline numpy statistic.
+    r = pearson(songs["civic_power"], songs["n_mentions"])
+
+    # Per-song correlation score = normalized(power) x normalized(mentions).
+    def norm(col):
+        v = songs[col].to_numpy(float)
         return (v - v.min()) / (np.ptp(v) or 1)
-    per_song["correlation_score"] = (norm("civic_power") * norm("n_mentions")).round(3)
+    songs["correlation_score"] = (norm("civic_power") * norm("n_mentions")).round(3)
 
-    # The headline numpy statistics.
-    r_power_mentions = pearson(per_song["civic_power"], per_song["n_mentions"])
-    r_power_sources = pearson(per_song["civic_power"], per_song["n_sources"])
+    ranked = songs.sort_values(["correlation_score", "civic_power"],
+                               ascending=False)
+    ranked.to_csv(OUT / "song_stats.csv", index=False)
 
-    per_song = per_song.sort_values("correlation_score", ascending=False)
-    per_song.to_csv(OUT / "song_stats.csv", index=False)
-
-    # Timeline of events, ordered by correlation strength.
-    timeline = srcs.dropna(subset=["event_year"]).copy()
-    timeline = timeline.merge(
-        per_song[["song", "correlation_score"]], on="song", how="left")
-    timeline = (timeline.sort_values("correlation_score", ascending=False)
-                [["event_year", "event", "song", "publisher", "correlation_score"]])
+    # Timeline: songs that sources actually discuss, by year.
+    timeline = (songs[songs["n_mentions"] > 0]
+                .sort_values("year")[["year", "artist", "title",
+                                      "n_mentions", "mentioned_by"]])
     timeline.to_csv(OUT / "timeline.csv", index=False)
 
-    # Report.
-    lines = ["# Songs & Civic Events — Correlation Report\n"]
-    lines.append(f"Analyzed **{len(per_song)} songs** and "
-                 f"**{len(srcs)} supporting sources**.\n")
-    lines.append("## numpy correlations\n")
-    lines.append(f"- civic-power vs. times sources mention the song: "
-                 f"**r = {r_power_mentions:.3f}**")
-    lines.append(f"- civic-power vs. number of sources found: "
-                 f"**r = {r_power_sources:.3f}**\n")
-    lines.append("Positive r = more powerful lyrics tend to draw more civic "
-                 "discussion -- evidence the song and the events move together.\n")
-    lines.append("## Songs ranked by song-event correlation\n```")
-    lines.append(per_song[["song", "artist", "song_year", "civic_power",
-                           "n_sources", "n_mentions", "correlation_score"]]
+    n_reach = sum(s["scraped"] for s in sources)
+    lines = ["# Songs & Civic Sources — Correlation Report\n"]
+    lines.append(f"Scraped **{n_reach}/{len(sources)} sources**; analyzed "
+                 f"**{len(songs)} civic songs**; "
+                 f"**{int(songs['n_mentions'].sum())}** total song-mentions.\n")
+    lines.append("## numpy correlation\n")
+    lines.append(f"civic-power vs. source-mentions: **r = {r:.3f}**\n")
+    lines.append("Positive r = more powerful lyrics tend to be discussed more "
+                 "by archival/scholarly sources -- evidence song and civic "
+                 "attention move together (correlation, not causation).\n")
+    lines.append("## Songs most discussed by sources\n```")
+    shown = ranked[ranked["n_mentions"] > 0][
+        ["year", "artist", "title", "civic_power", "n_mentions", "mentioned_by"]]
+    lines.append((shown if not shown.empty else
+                  pd.DataFrame({"note": ["no song matched any scraped source"]}))
                  .to_string(index=False))
-    lines.append("```\n## Event timeline (strongest correlation first)\n```")
-    lines.append(timeline.to_string(index=False))
     lines.append("```")
     (OUT / "report.md").write_text("\n".join(lines))
 
-    print(f"civic-power vs source-mentions:  r = {r_power_mentions:.3f}")
-    print(f"civic-power vs source-count:     r = {r_power_sources:.3f}\n")
-    print(per_song[["song", "civic_power", "n_sources", "n_mentions",
-                    "correlation_score"]].to_string(index=False))
+    print(f"civic-power vs source-mentions:  r = {r:.3f}\n")
+    print(ranked[["year", "title", "civic_power", "n_mentions"]]
+          .head(15).to_string(index=False))
     print(f"\nWrote song_stats.csv, timeline.csv, report.md -> output/")
 
 

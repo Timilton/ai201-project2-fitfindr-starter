@@ -1,0 +1,28 @@
+{
+  "_comment": "Curated, vetted supporting sources scraped by src/sources.py. No LLM picks these -- they are real, citable archival/scholarly/journalistic pages. Add or remove freely. 'category' is used only for grouping in the report.",
+  "sources": [
+    {"publisher": "Smithsonian Folkways", "category": "archival", "url": "https://folkways.si.edu/voices-civil-rights-movement-black-american-freedom-songs-1960-1966/african-american-spoken-word-protest/album/smithsonian", "note": "Voices of the Civil Rights Movement, 43 live mass-meeting tracks, liner notes by Bernice Johnson Reagon"},
+    {"publisher": "Smithsonian (music.si.edu)", "category": "archival", "url": "https://music.si.edu/album/voices-civil-rights-movement-black-american-freedom-songs-1960-1966", "note": "Album page mirror"},
+    {"publisher": "Smithsonian Folkways", "category": "archival", "url": "https://folkways.si.edu/voices-struggle-civil-rights-movement-1945-1965/african-american-spoken-word-protest/article/smithsonian", "note": "Reagon's analysis of how the freedom-song repertoire was built"},
+    {"publisher": "Smithsonian Folkways", "category": "archival", "url": "https://folkways.si.edu/oscar-brand/election-songs-of-the-united-states/american-folk-historical-song/music/album/smithsonian", "note": "Election Songs of the United States, campaign songs 1800-1950"},
+    {"publisher": "Library of Congress", "category": "archival", "url": "https://www.loc.gov/static/programs/national-recording-preservation-board/documents/MississippiGoddam.pdf", "note": "National Recording Registry essay on 'Mississippi Goddam' (PDF)"},
+    {"publisher": "Library of Congress", "category": "archival", "url": "https://www.loc.gov/collections/songs-of-america/articles-and-essays/historical-topics/songs-of-politics-and-political-campaigns/", "note": "Songs of Politics and Political Campaigns"},
+    {"publisher": "Civil Rights Movement Archive", "category": "archival", "url": "https://www.crmvet.org/landsong.htm", "note": "Freedom Songs & Singing -- movement-veteran commentaries, song sheets, oral histories"},
+    {"publisher": "Internet Archive", "category": "archival", "url": "https://archive.org/details/singforfreedomst0000cara", "note": "Sing for Freedom (Carawan songbook), full scan"},
+
+    {"publisher": "OAH Magazine of History (Hsiung)", "category": "scholarly", "url": "https://academic.oup.com/maghis/article-abstract/19/4/23/1001274", "note": "Freedom Songs and the Modern Civil Rights Movement (2005)"},
+    {"publisher": "Music Theory Online (Manabe)", "category": "scholarly", "url": "https://mtosmt.org/issues/mto.19.25.1/mto.25.1.manabe.html", "note": "We Gon' Be Alright? -- argues anthem status came from video/performance, supports the barometer thesis"},
+    {"publisher": "Ethnomusicology Review (UCLA)", "category": "scholarly", "url": "https://ethnomusicologyreview.ucla.edu/journal/volume/21/piece/990", "note": "We Gon' Be Alright: Mental Health and the Blues in Kendrick Lamar"},
+    {"publisher": "Queen's University Belfast", "category": "scholarly", "url": "https://www.qub.ac.uk/schools/ael/Research/ConferencesandSymposia/PoliticsinMusicandSongConference2023/FileUpload/Filetoupload,1866342,en.pdf", "note": "Press Play for Justice: Black Protest Song Canon in the #BLM era (PDF)"},
+
+    {"publisher": "PBS American Masters", "category": "journalistic", "url": "https://www.pbs.org/wnet/americanmasters/the-story-behind-nina-simones-protest-song-mississippi-goddam/16651", "note": "The Story Behind Nina Simone's 'Mississippi Goddam'"},
+    {"publisher": "NPR", "category": "journalistic", "url": "https://www.npr.org/2020/12/07/943264940/2020-was-the-year-of-protest-music", "note": "2020 Was the Year of Protest Music"},
+    {"publisher": "NPR", "category": "journalistic", "url": "https://www.npr.org/sections/we-insist-a-timeline-of-protest-music-in-2020/2020/08/17/903231773/lil-babys-the-bigger-picture-reflects-on-the-aftershocks-of-police-violence", "note": "Lil Baby, 'The Bigger Picture'"},
+    {"publisher": "Rolling Stone", "category": "journalistic", "url": "https://www.rollingstone.com/music/music-news/lil-baby-the-bigger-picture-1014126/", "note": "Lil Baby, 'The Bigger Picture' -- signature protest song of the George Floyd era"},
+    {"publisher": "NPR", "category": "journalistic", "url": "https://www.npr.org/2024/08/21/nx-s1-5049733/the-history-of-presidential-campaign-songs-goes-back-to-george-washington", "note": "History of Presidential Campaign Songs"},
+    {"publisher": "TeachRock", "category": "journalistic", "url": "https://teachrock.org/lesson/alright-and-the-history-of-black-protest-songs/", "note": "'Alright' and the History of Black Protest Songs -- Strange Fruit -> Mississippi Goddam -> Alright"},
+
+    {"publisher": "League of Women Voters", "category": "voting", "url": "https://www.lwv.org/blog/our-voting-playlist", "note": "Official Voting Playlist"},
+    {"publisher": "American Battlefield Trust", "category": "voting", "url": "https://www.battlefields.org/learn/articles/historical-tunes-elections", "note": "Historical Tunes for Elections"}
+  ]
+}
